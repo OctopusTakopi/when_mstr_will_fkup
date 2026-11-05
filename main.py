@@ -507,6 +507,44 @@ era_data = {
         "regression_anchor_btc": 118368.0,
         "regression_anchor_mstr": 414.92,
     },
+    "Mid 2026 (ATM Funds Buybacks)": {
+        # 850,364 BTC as of Nov 8, 2026 (8-K filed Nov 9, 2026); aggregate cost
+        # $64.16B, average $75,456/BTC. Second straight ATM week: 2,051,348
+        # Class A shares for $283.8M net proceeds (~$138.35/share), split
+        # $81.9M to bitcoin (f = 0.289), $188.3M to STRC repurchases and $13.6M
+        # to USD Cash. The $81.9M bought 1,036 BTC Nov 2-8 at an average
+        # $79,012/BTC. STRC buybacks were 1,887,464 shares for $188.3M
+        # (~$99.76, a discount to the $100 liquidation preference), funded
+        # this week from ATM proceeds rather than USD Cash; no
+        # STRF/STRK/STRD/MSTR shares were repurchased and no preferred stock
+        # was issued. The USD Reserve paid $21.1M of preferred dividends
+        # ($4.79B -> $4.77B) and USD Cash ended at $146.2M. $560.3M remains
+        # under the Digital Credit Securities Repurchase Program and $1.0B
+        # under the MSTR repurchase program.
+        # NOTE: at the Nov 6 close MSTR traded at $128.93, ~1.08x the ~$119.82
+        # implied NAV/share -- up from 1.02x a week earlier even though MSTR
+        # fell ~1.2%, because BTC fell ~4.7% and NAV/share fell ~6.0%. The
+        # $138.35 ATM price was ~1.16x NAV, below the ~1.30x all-proceeds
+        # BTC-yield break-even and far below the ~4.5x break-even implied by
+        # sending only 29% of the proceeds to BTC while 66% funded STRC
+        # buybacks. The 1,036 BTC bought covered only about half of the
+        # 2,051,348 new shares, so coin per share fell ~0.38% (2,102.77 ->
+        # 2,094.70): NAV-accretive but coin-dilutive issuance, with the
+        # buyback retiring preferred at ~$99.76.
+        "as_of": "2026-11-08",
+        "atm_btc_fraction": 0.289,     # $81.9M of $283.8M ATM net proceeds bought BTC; $188.3M STRC, $13.6M USD Cash
+        "btc_holdings": 850364,
+        "debt_billions": 19.70,        # prior ~$19.89B senior claims less $188.7M STRC liquidation preference repurchased Nov 2-8
+        "annual_carry_billions": 1.46, # $1.76B (8-K Jun 29) less ~$296M/yr from 24.67M STRC retired cumulatively @ $12/share
+        "usd_reserve_billions": 4.77,  # USD Reserve as of Nov 8, 2026 (8-K filed Nov 9, 2026); $21.1M used for preferred dividends
+        "usd_cash_billions": 0.1462,   # USD Cash as of Nov 8, 2026 (8-K filed Nov 9, 2026); reported $146.2M after $13.6M ATM proceeds
+        "shares_millions": 405.96,     # prior ~403.91M + 2,051,348 Class A sold via ATM Nov 2-8, 2026 (8-K)
+        "historical_btc_price": 74584.65,   # BTC close Nov 8, 2026 $74,584.65
+        "historical_mstr_price": 128.93,    # MSTR close Nov 6, 2026 $128.93 (last trading day before the Nov 8 snapshot)
+        "floor_btc": 30000.0,
+        "regression_anchor_btc": 118368.0,
+        "regression_anchor_mstr": 414.92,
+    },
 }
 
 # ---------------------------------------------------------
@@ -514,7 +552,7 @@ era_data = {
 # ---------------------------------------------------------
 st.sidebar.header("1. Select Target Era Configuration")
 selected_era = st.sidebar.selectbox(
-    "Active Balance Sheet Profile", list(era_data.keys()), index=16
+    "Active Balance Sheet Profile", list(era_data.keys()), index=17
 )
 
 # Load data state based on selection.
@@ -1041,14 +1079,15 @@ with tab_dashboard:
         "sales (Sep 7-20, Oct 19-25) or whose proceeds went entirely to "
         "reserves, preferred or dividends (Aug 2-23, f = 0) have no finite "
         "break-even, so the red series only carries the weeks whose 8-K "
-        "documents a BTC cut: 61.3% on Aug 30, 58.0% on Sep 27 and 39.9% on "
-        "Nov 1, plus 100% on Oct 4, Oct 11 and Oct 18 -- three small raises "
-        "($15.7M, $21.0M, then $22.0M) whose ATM proceeds went entirely into "
-        "BTC, so those diamonds sit on the all-proceeds line. Each point is "
-        "dated by its balance sheet and priced at the close on, or the last "
-        "trading day before, that date -- except the two early-August "
-        "snapshots, which still carry a stale early-July anchor (BTC $62.6k / "
-        "MSTR $97). Every premium uses its era's own holdings, cash and claims."
+        "documents a BTC cut: 61.3% on Aug 30, 58.0% on Sep 27, 39.9% on "
+        "Nov 1 and 28.9% on Nov 8, plus 100% on Oct 4, Oct 11 and Oct 18 -- "
+        "three small raises ($15.7M, $21.0M, then $22.0M) whose ATM proceeds "
+        "went entirely into BTC, so those diamonds sit on the all-proceeds "
+        "line. Each point is dated by its balance sheet and priced at the "
+        "close on, or the last trading day before, that date -- except the "
+        "two early-August snapshots, which still carry a stale early-July "
+        "anchor (BTC $62.6k / MSTR $97). Every premium uses its era's own "
+        "holdings, cash and claims."
     )
 
     # Quick reference matrix.
