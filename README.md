@@ -1,12 +1,10 @@
 # when mstr will fkup
 
-A small Streamlit app that plays with how the **MicroStrategy (MSTR)** share
-price tracks the **Bitcoin (BTC)** spot price. It compares a naive
-price-to-price line against a levered net-asset-value model whose premium is
-calibrated to a chosen balance-sheet era.
+A quantitative Streamlit dashboard for **Strategy Inc (MSTR)** that pairs levered
+net-asset-value (NAV) valuation models with a SEC-reconciled capital-stack
+solvency and monthly cash-runway simulator.
 
-Educational toy, not investment advice. The numbers are illustrative snapshots
-and may be out of date.
+Educational research tool — not investment advice.
 
 ![App screenshot](docs/screenshot.png)
 
@@ -19,28 +17,22 @@ python -m streamlit run main.py
 
 Opens at http://localhost:8501.
 
-## Models
+## Models & Tabs
 
-- **Model 1** — a plain proportional line, `MSTR = alpha * BTC`.
-- **Model 2** — levered NAV per share times a premium that's auto-calibrated to
-  reproduce the era's anchor exactly.
-
-The dashboard also charts the **premium history**: every era's anchor premium
-(MSTR price over its own NAV per share) next to BTC per share, against three
-reference levels — the 1.0x NAV issuance break-even, the BTC-yield break-even
-when every ATM dollar buys BTC (~1.3x NAV in mid-2026), and the BTC-yield
-break-even at the split each 8-K actually reports (~2.1–2.2x when part of the
-proceeds funds preferred buybacks, falling back to the all-proceeds line on a
-week whose raise is small enough to go 100% into BTC). Coin per share only grows
-from issuance while the premium clears that last line; BTC bought out of the
-USD Cash pool adds coin without issuing stock.
-
-The "Mathematical Derivations" tab in the app walks through the full
-derivation and shows a live calibration check.
+- **📊 Valuation & Curves**
+  - **Model 1** — naive proportional fit (`MSTR = alpha * BTC`).
+  - **Model 2** — discount-aware levered NAV (`floor_multiple` configurable down to `0.50x` so it calibrates cleanly even when MSTR trades below `1.0x NAV`), with optional **conversion-aware convertible debt dilution** across all 6 convertible tranches (`$149.77–$672.40`).
+  - **Model 3** — present-value carry-adjusted NAV (horizon $T$ and discount rate $r$) calibrated through two real market anchors (current anchor + Jul 24, 2025 STRC IPO).
+- **💀 Survival & Cash Runway** — monthly USD Reserve + USD Cash waterfall (Dec 2026 – Nov 2030) against exact Q3 2026 Form 10-Q convertible put dates (`2027-09` through `2029-06`) and preferred dividends (`STRF > STRC > STRE > STRK > STRD`), with toggles for skipping non-cumulative `STRD`, settling `STRK` in Class A stock, stepping down `STRC` by `-25 bps/mo` toward SOFR, refinancing puts, and a frozen-market BTC liquidation stress matrix.
+- **📈 Premium & STRC Flywheel** — SEC-reconciled basic share (`Class A + 19.64M Class B`) mNAV history vs. BTC per share and issuance break-even multiples, weekly USD Reserve/USD Cash drawdown vs. STRC retirement, and the ATM-to-STRC buyback NAV-accretion frontier ($m_{\text{NAV}} > P_{\text{STRC}} / 100$).
+- **🧮 Mathematical Derivations** — exact formulas and live anchor calibration checks.
 
 ## Files
 
-- `main.py` — the whole app
+- `data.py` — SEC-reconciled balance-sheet eras (Q3 2026 Form 10-Q + Form 8-Ks through Nov 16, 2026), debt tranches, and preferred stock stack
+- `model.py` — pure valuation, solvency-ladder, cash-runway, and buyback-parity engine
+- `main.py` — Streamlit UI and Plotly visualizations
+- `tests/test_model.py` — unit tests for data reconciliation and financial math
 - `requirements.txt` — dependencies
 
 ## License
