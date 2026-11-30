@@ -45,7 +45,7 @@ st.set_page_config(
 
 st.title("Strategy Inc (MSTR) — Valuation, Credit Stress & Survival Engine")
 st.caption(
-    "SEC-reconciled balance sheet (Q3 2026 Form 10-Q + Form 8-Ks through Nov 16, 2026; "
+    "SEC-reconciled balance sheet (Q3 2026 Form 10-Q + Form 8-Ks through Nov 29, 2026; "
     "Class A + 19.64M Class B shares). Combines levered NAV valuation models with a "
     "monthly debt-put & dividend runway simulator."
 )
@@ -225,7 +225,7 @@ era_common_zero_ex_cash = (
     profile.senior_claims_billions * 1e9 / profile.btc_holdings
 )
 
-# Current capital-stack solvency ladder (always anchored to latest Nov 15, 2026 balance sheet)
+# Current capital-stack solvency ladder (always anchored to latest Nov 29, 2026 balance sheet)
 latest_profile = ERA_DATA[era_names[-1]]
 solvency_df = compute_solvency_ladder(
     btc_holdings=latest_profile.btc_holdings,
@@ -504,7 +504,8 @@ with tab_val:
 with tab_runway:
     st.subheader("Frozen-Market Liquidity Waterfall & Debt Put Wall (Dec 2026 – Nov 2030)")
     st.caption(
-        "Simulates Strategy's $4.75B USD Reserve + $151.2M USD Cash against exact Q3 2026 10-Q "
+        f"Simulates Strategy's ${latest_profile.usd_reserve_billions:.2f}B USD Reserve + "
+        f"${latest_profile.usd_cash_billions * 1e3:.1f}M USD Cash against exact Q3 2026 10-Q "
         "preferred dividends and convertible note put dates assuming ZERO new ATM issuance and ZERO BTC sales."
     )
 
@@ -526,7 +527,10 @@ with tab_runway:
             250,
             0,
             25,
-            help="Remaining board authorization as of Nov 15 is $332.2M.",
+            help=(
+                "Remaining board authorization as of Nov 29 is "
+                f"${PREFERRED_REPURCHASE_REMAINING_USD / 1e6:.1f}M."
+            ),
         )
         buyback_weeks = rc4.slider("Buyback Duration (Weeks)", 0, 26, 2, 1)
 
@@ -767,7 +771,10 @@ with tab_runway:
             height=430,
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         )
-        fig_liq.update_yaxes(title_text="% of 850,849 BTC Sold", secondary_y=False)
+        fig_liq.update_yaxes(
+            title_text=f"% of {latest_profile.btc_holdings:,} BTC Sold",
+            secondary_y=False,
+        )
         fig_liq.update_yaxes(title_text="Residual Common Equity ($B)", secondary_y=True)
         st.plotly_chart(fig_liq, width="stretch")
 
@@ -1120,7 +1127,7 @@ with tab_math:
     )
 
     st.markdown("---")
-    st.subheader("5. Preferred Stock Legal Seniority Stack (Nov 15, 2026)")
+    st.subheader("5. Preferred Stock Legal Seniority Stack (Nov 29, 2026)")
     pref_table = [
         {
             "Rank": p.seniority_rank,

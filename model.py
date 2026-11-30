@@ -373,9 +373,9 @@ class RunwayParams:
     software_burn_annual_usd: float = 50_000_000.0
     weekly_strc_buyback_usd: float = 0.0
     buyback_weeks_cap: int = 0
-    assumed_mstr_price_for_puts: float = 84.75
+    assumed_mstr_price_for_puts: float = 81.62
     sofr_floor: float = DEFAULT_SOFR_FLOOR
-    eurusd: float = 1.0988
+    eurusd: float = 1.0972
     horizon_months: int = 48
 
 
@@ -395,8 +395,8 @@ class RunwayResult:
 
 def simulate_cash_runway(
     params: RunwayParams,
-    starting_usd_reserve: float = 4_750_000_000.0,
-    starting_usd_cash: float = 151_200_000.0,
+    starting_usd_reserve: float = 3_710_000_000.0,
+    starting_usd_cash: float = 810_600_000.0,
     debt_tranches: tuple[DebtTranche, ...] = CURRENT_DEBT_TRANCHES,
     preferred_stack: tuple[PreferredSeries, ...] = CURRENT_PREFERRED_STACK,
 ) -> RunwayResult:
@@ -405,8 +405,9 @@ def simulate_cash_runway(
     strc_shares = float(pref_by_ticker["STRC"].shares_outstanding)
     strc_rate = pref_by_ticker["STRC"].dividend_rate
 
-    # Deduct half-month Nov 16-30 daily STRC dividends (~$39M) to start clean on Dec 1, 2026.
-    nov_stub_strc_div = (strc_shares * 100.0 * strc_rate) / 24.0
+    # Balances are as of Nov 29; deduct Nov 30's daily STRC dividend so the
+    # monthly schedule starts clean on Dec 1, 2026.
+    nov_stub_strc_div = (strc_shares * 100.0 * strc_rate) / 365.0
     cash = starting_usd_reserve + starting_usd_cash - nov_stub_strc_div
 
     # Build monthly debt put & coupon calendar
@@ -632,7 +633,7 @@ def compute_btc_liquidation_stress(
 ) -> pd.DataFrame:
     """Evaluate forced BTC liquidation needed to bridge a frozen-market cash gap through 2029.
 
-    Above ``avg_cost_basis`` ($75,452), realized gains incur ``cap_gains_tax_rate`` so
+    Above ``avg_cost_basis`` ($75,424), realized gains incur ``cap_gains_tax_rate`` so
     gross proceeds per BTC sold are net of tax: ``P - tax * (P - cost)``.
     Below ``avg_cost_basis``, sales realize capital losses with zero cash tax.
     """

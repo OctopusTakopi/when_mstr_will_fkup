@@ -20,7 +20,7 @@ from model import (
 
 
 def test_sec_share_count_reconciliation() -> None:
-    """Verify Q3 2026 10-Q basic shares (Class A + 19.64M Class B) and Nov 15 roll-forward."""
+    """Verify Q3 2026 10-Q basic shares (Class A + 19.64M Class B) and Nov 29 roll-forward."""
     q3 = ERA_DATA["Mid 2026 (ATM Reopened / Q3 Close)"]
     nov15 = ERA_DATA["Mid 2026 (Buyback-Heavy ATM)"]
     assert abs(q3.shares_millions - 421.98) < 0.02
@@ -28,6 +28,10 @@ def test_sec_share_count_reconciliation() -> None:
     assert abs(nov15.debt_principal_billions - 6.75) < 0.02
     assert abs(nov15.preferred_billions - 12.71) < 0.02
     assert abs(nov15.annual_carry_billions - 1.43) < 0.02
+    nov29 = ERA_DATA["Mid 2026 (Cash-Funded BTC)"]
+    assert abs(nov29.shares_millions - 429.83) < 0.02
+    assert abs(nov29.preferred_billions - 12.26) < 0.02
+    assert abs(nov29.annual_carry_billions - 1.38) < 0.02
 
 
 def test_model2_reproduces_discount_to_nav_anchor() -> None:
@@ -96,16 +100,16 @@ def test_cash_runway_exhaustion_matches_put_wall() -> None:
     refi = simulate_cash_runway(RunwayParams(label="refi", honor_puts_in_cash=False))
 
     assert base.exhaustion_date == "2028-03"
-    assert triage.exhaustion_date == "2028-06"
-    assert refi.exhaustion_date is not None and refi.exhaustion_date >= "2030-04"
+    assert triage.exhaustion_date == "2028-04"
+    assert refi.exhaustion_date == "2030-03"
     assert base.cash_end_2029_usd < triage.cash_end_2029_usd < refi.cash_end_2029_usd
 
 
 def test_solvency_ladder_strictly_monotonic_by_seniority() -> None:
     """Legal seniority Debt > STRF > STRC > STRE > STRK > STRD must have rising breakevens."""
     df = compute_solvency_ladder(
-        btc_holdings=850_849,
-        usd_assets_usd=4_901_200_000.0,
+        btc_holdings=852_500,
+        usd_assets_usd=4_520_600_000.0,
         debt_tranches=CURRENT_DEBT_TRANCHES,
         preferred_stack=CURRENT_PREFERRED_STACK,
     )
@@ -130,13 +134,13 @@ def test_strc_buyback_parity_algebra() -> None:
 def test_liquidation_stress_and_premium_history_no_nans() -> None:
     """Stress matrix and premium history generate clean, finite core outputs."""
     stress = compute_btc_liquidation_stress(
-        btc_prices=[20000, 61381, 100000],
-        btc_holdings=850_849,
-        usd_assets_usd=4_901_200_000.0,
-        basic_shares=427_650_000.0,
+        btc_prices=[20000, 59959.48, 100000],
+        btc_holdings=852_500,
+        usd_assets_usd=4_520_600_000.0,
+        basic_shares=429_830_000.0,
         cash_deficit_through_2029_usd=6_210_000_000.0,
         debt_principal_usd=6_753_553_000.0,
-        preferred_notional_usd=12_705_000_000.0,
+        preferred_notional_usd=12_255_000_000.0,
     )
     assert len(stress) == 3
     assert stress.iloc[0]["Post-2029 Common Equity ($B)"] < 0
