@@ -29,7 +29,7 @@ Opens at http://localhost:8501.
 
 ## Files
 
-- `data.py` — SEC-reconciled balance-sheet eras (Q3 2026 Form 10-Q + Form 8-Ks through Nov 29, 2026), debt tranches, and preferred stock stack
+- `data.py` — SEC-reconciled balance-sheet eras (Q3 2026 Form 10-Q + Form 8-Ks through Dec 6, 2026), debt tranches, and preferred stock stack
 - `model.py` — pure valuation, solvency-ladder, cash-runway, and buyback-parity engine
 - `main.py` — Streamlit UI and Plotly visualizations
 - `tests/test_model.py` — unit tests for data reconciliation and financial math
