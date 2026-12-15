@@ -373,9 +373,9 @@ class RunwayParams:
     software_burn_annual_usd: float = 50_000_000.0
     weekly_strc_buyback_usd: float = 0.0
     buyback_weeks_cap: int = 0
-    assumed_mstr_price_for_puts: float = 64.40
+    assumed_mstr_price_for_puts: float = 60.16
     sofr_floor: float = DEFAULT_SOFR_FLOOR
-    eurusd: float = 1.0813
+    eurusd: float = 1.0762
     horizon_months: int = 48
 
 
@@ -395,8 +395,8 @@ class RunwayResult:
 
 def simulate_cash_runway(
     params: RunwayParams,
-    starting_usd_reserve: float = 3_700_000_000.0,
-    starting_usd_cash: float = 813_500_000.0,
+    starting_usd_reserve: float = 3_680_000_000.0,
+    starting_usd_cash: float = 847_400_000.0,
     debt_tranches: tuple[DebtTranche, ...] = CURRENT_DEBT_TRANCHES,
     preferred_stack: tuple[PreferredSeries, ...] = CURRENT_PREFERRED_STACK,
 ) -> RunwayResult:
@@ -405,9 +405,9 @@ def simulate_cash_runway(
     strc_shares = float(pref_by_ticker["STRC"].shares_outstanding)
     strc_rate = pref_by_ticker["STRC"].dividend_rate
 
-    # Balances are as of Dec 6; deduct the six days of December STRC dividends
+    # Balances are as of Dec 13; deduct the 13 days of December STRC dividends
     # already reflected in cash so the full-month schedule does not double count.
-    dec_stub_strc_div = (strc_shares * 100.0 * strc_rate) * 6.0 / 365.0
+    dec_stub_strc_div = (strc_shares * 100.0 * strc_rate) * 13.0 / 365.0
     cash = starting_usd_reserve + starting_usd_cash - dec_stub_strc_div
 
     # Build monthly debt put & coupon calendar
@@ -633,7 +633,7 @@ def compute_btc_liquidation_stress(
 ) -> pd.DataFrame:
     """Evaluate forced BTC liquidation needed to bridge a frozen-market cash gap through 2029.
 
-    Above ``avg_cost_basis`` ($75,409), realized gains incur ``cap_gains_tax_rate`` so
+    Above ``avg_cost_basis`` ($75,392), realized gains incur ``cap_gains_tax_rate`` so
     gross proceeds per BTC sold are net of tax: ``P - tax * (P - cost)``.
     Below ``avg_cost_basis``, sales realize capital losses with zero cash tax.
     """

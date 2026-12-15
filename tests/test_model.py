@@ -20,7 +20,7 @@ from model import (
 
 
 def test_sec_share_count_reconciliation() -> None:
-    """Verify Q3 2026 10-Q basic shares (Class A + 19.64M Class B) and Dec 6 roll-forward."""
+    """Verify Q3 2026 10-Q basic shares (Class A + 19.64M Class B) and Dec 13 roll-forward."""
     q3 = ERA_DATA["Mid 2026 (ATM Reopened / Q3 Close)"]
     nov15 = ERA_DATA["Mid 2026 (Buyback-Heavy ATM)"]
     assert abs(q3.shares_millions - 421.98) < 0.02
@@ -36,6 +36,10 @@ def test_sec_share_count_reconciliation() -> None:
     assert abs(dec6.shares_millions - 434.20) < 0.02
     assert abs(dec6.preferred_billions - 11.94) < 0.02
     assert abs(dec6.annual_carry_billions - 1.34) < 0.02
+    dec13 = ERA_DATA["Mid 2026 (Buyback Program to $5B)"]
+    assert abs(dec13.shares_millions - 439.75) < 0.02
+    assert abs(dec13.preferred_billions - 11.60) < 0.02
+    assert abs(dec13.annual_carry_billions - 1.30) < 0.02
 
 
 def test_model2_reproduces_discount_to_nav_anchor() -> None:
@@ -104,23 +108,23 @@ def test_cash_runway_exhaustion_matches_put_wall() -> None:
     refi = simulate_cash_runway(RunwayParams(label="refi", honor_puts_in_cash=False))
 
     assert base.exhaustion_date == "2028-03"
-    assert triage.exhaustion_date == "2028-04"
-    assert refi.exhaustion_date == "2030-04"
+    assert triage.exhaustion_date == "2028-05"
+    assert refi.exhaustion_date == "2030-05"
     assert base.cash_end_2029_usd < triage.cash_end_2029_usd < refi.cash_end_2029_usd
 
 
 def test_solvency_ladder_strictly_monotonic_by_seniority() -> None:
     """Legal seniority Debt > STRF > STRC > STRE > STRK > STRD must have rising breakevens."""
     df = compute_solvency_ladder(
-        btc_holdings=853_000,
-        usd_assets_usd=4_513_500_000.0,
+        btc_holdings=853_500,
+        usd_assets_usd=4_527_400_000.0,
         debt_tranches=CURRENT_DEBT_TRANCHES,
         preferred_stack=CURRENT_PREFERRED_STACK,
     )
     ex_cash = list(df["BTC Breakeven (Ex-Cash / Depleted)"])
     assert all(b > a for a, b in zip(ex_cash, ex_cash[1:]))
     assert 7_500 < ex_cash[0] < 8_500       # Debt insolvency ex-cash ~$7,937
-    assert 21_000 < ex_cash[-1] < 23_000    # Common equity zero ex-cash ~$21,929
+    assert 21_000 < ex_cash[-1] < 23_000    # Common equity zero ex-cash ~$21,525
 
 
 def test_strc_buyback_parity_algebra() -> None:
@@ -138,13 +142,13 @@ def test_strc_buyback_parity_algebra() -> None:
 def test_liquidation_stress_and_premium_history_no_nans() -> None:
     """Stress matrix and premium history generate clean, finite core outputs."""
     stress = compute_btc_liquidation_stress(
-        btc_prices=[20000, 46408.95, 100000],
-        btc_holdings=853_000,
-        usd_assets_usd=4_513_500_000.0,
-        basic_shares=434_200_000.0,
+        btc_prices=[20000, 47585.77, 100000],
+        btc_holdings=853_500,
+        usd_assets_usd=4_527_400_000.0,
+        basic_shares=439_750_000.0,
         cash_deficit_through_2029_usd=6_210_000_000.0,
         debt_principal_usd=6_753_553_000.0,
-        preferred_notional_usd=11_940_000_000.0,
+        preferred_notional_usd=11_600_000_000.0,
     )
     assert len(stress) == 3
     assert stress.iloc[0]["Post-2029 Common Equity ($B)"] < 0

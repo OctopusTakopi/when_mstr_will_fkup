@@ -2,7 +2,7 @@
 
 All historical and 2026 figures are reconciled to Strategy Inc's SEC Form 10-K,
 Q3 2026 Form 10-Q (for the period ended September 30, 2026; CIK 0001050446),
-and weekly Form 8-K filings through December 6, 2026.
+and weekly Form 8-K filings through December 13, 2026.
 
 Key conventions
 ---------------
@@ -70,7 +70,7 @@ class DebtTranche:
 
 @dataclass(frozen=True)
 class PreferredSeries:
-    """Perpetual preferred stock series from Q3 2026 Form 10-Q Note (10) & Dec 7 8-K.
+    """Perpetual preferred stock series from Q3 2026 Form 10-Q Note (10) & Dec 14 8-K.
 
     Ordered strictly by legal liquidation seniority (Q3 2026 10-Q, Item 1A):
     STRF > STRC > STRE > STRK > STRD.
@@ -115,17 +115,17 @@ class LiveMarketSnapshot:
     is_live: bool = False
 
 
-# Reference observed market snapshot (Dec 4, 2026 closes) used as offline
+# Reference observed market snapshot (Dec 11, 2026 closes) used as offline
 # reference metadata for the STRC/preferred credit metrics when live fetch is off.
 REFERENCE_MARKET_SNAPSHOT = LiveMarketSnapshot(
-    as_of="2026-12-04",
-    btc_usd=45358.29,
-    mstr=64.40,
-    strc=87.06,
-    strf=91.15,
-    strk=53.31,
-    strd=56.73,
-    eurusd=1.0813,
+    as_of="2026-12-11",
+    btc_usd=46930.45,
+    mstr=60.16,
+    strc=91.93,
+    strf=89.82,
+    strk=56.90,
+    strd=58.27,
+    eurusd=1.0762,
     is_live=False,
 )
 
@@ -135,15 +135,15 @@ STRC_IPO_MSTR = 414.92
 
 # Q3 2026 10-Q Note (9): ~3.124M options (avg strike $43.90), 0.633M RSUs, 0.115M PSUs.
 ITM_EQUITY_AWARD_SHARES = 3_872_000
-BTC_AGGREGATE_COST_BASIS_USD = 64_320_000_000.0
-BTC_AVG_COST_PER_COIN = 75_409.0
-PREFERRED_REPURCHASE_REMAINING_USD = 600_600_000.0  # As of Dec 6, 2026 (Dec 7 8-K)
+BTC_AGGREGATE_COST_BASIS_USD = 64_350_000_000.0
+BTC_AVG_COST_PER_COIN = 75_392.0
+PREFERRED_REPURCHASE_REMAINING_USD = 1_290_000_000.0  # As of Dec 13, 2026 (Dec 14 8-K)
 COMMON_REPURCHASE_REMAINING_USD = 1_000_000_000.0
-MSTR_ATM_REMAINING_USD = 17_572_700_000.0
+MSTR_ATM_REMAINING_USD = 17_207_400_000.0
 DEFAULT_SOFR_FLOOR = 0.0375  # ~3.75% 1M Term SOFR reference floor for STRC CoD cuts
 
 # ---------------------------------------------------------------------------
-# Current Debt Stack (Q3 2026 Form 10-Q, Note 6 — unchanged through Dec 6, 2026)
+# Current Debt Stack (Q3 2026 Form 10-Q, Note 6 — unchanged through Dec 13, 2026)
 # ---------------------------------------------------------------------------
 CURRENT_DEBT_TRANCHES: tuple[DebtTranche, ...] = (
     DebtTranche(
@@ -220,7 +220,7 @@ CURRENT_DEBT_TRANCHES: tuple[DebtTranche, ...] = (
 )
 
 # ---------------------------------------------------------------------------
-# Current Preferred Stack (Q3 2026 Form 10-Q Note 10 rolled to Dec 6, 2026)
+# Current Preferred Stack (Q3 2026 Form 10-Q Note 10 rolled to Dec 13, 2026)
 # Exact liquidation seniority per Q3 10-Q Item 1A: STRF > STRC > STRE > STRK > STRD
 # ---------------------------------------------------------------------------
 CURRENT_PREFERRED_STACK: tuple[PreferredSeries, ...] = (
@@ -242,7 +242,7 @@ CURRENT_PREFERRED_STACK: tuple[PreferredSeries, ...] = (
         ticker="STRC",
         name="Variable Rate Perpetual Stretch",
         seniority_rank=2,
-        shares_outstanding=70_119_041,  # 90.965M (Sep 30) - 20.846M (Oct 1-Dec 6 10-Q/8-Ks)
+        shares_outstanding=66_777_231,  # 90.965M (Sep 30) - 24.188M (Oct 1-Dec 13 10-Q/8-Ks)
         stated_amount=100.0,
         currency="USD",
         dividend_rate=0.12,
@@ -705,6 +705,25 @@ _ERA_LIST: tuple[EraProfile, ...] = (
         regression_anchor_btc=STRC_IPO_BTC,
         regression_anchor_mstr=STRC_IPO_MSTR,
         notes="8-K Dec 7: 4.37M MSTR ATM ($319.7M, 92% to STRC); 500 BTC bought; 3.03M STRC retired; $600.6M auth left.",
+    ),
+    EraProfile(
+        name="Mid 2026 (Buyback Program to $5B)",
+        as_of="2026-12-13",
+        btc_holdings=853_500,
+        debt_principal_billions=6.75,
+        preferred_billions=11.60,
+        annual_carry_billions=1.30,
+        usd_reserve_billions=3.68,
+        usd_cash_billions=0.8474,
+        shares_millions=439.75,         # 420.11M Class A + 19.64M Class B
+        historical_btc_price=47585.77,
+        historical_mstr_price=60.16,
+        floor_btc=30000.0,
+        atm_btc_fraction=0.065,
+        strc_shares_millions=66.78,
+        regression_anchor_btc=STRC_IPO_BTC,
+        regression_anchor_mstr=STRC_IPO_MSTR,
+        notes="8-K Dec 14: 5.55M MSTR ATM ($364.9M, 84% to STRC); 500 BTC bought; 3.34M STRC retired; program upsized to $5.0B.",
     ),
 )
 
